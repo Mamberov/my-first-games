@@ -1,7 +1,26 @@
 import random
 
-print("===== Угадай число =====")
-print("Я загадал число от 1 до 100. Попробуй угадать!")
+RECORDS_FILE = "records.txt"
+
+def load_record():
+    """Загружает рекорд из файла, если файла нет - возвращает None"""
+    try:
+        with open(RECORDS_FILE, "r") as f:
+            return int(f.read().strip())
+    except (FileNotFoundError, ValueError):
+        return None
+def save_record(record):
+    """Сохраняет рекорд в файл"""
+    with open(RECORDS_FILE, "w") as f:
+        f.write(str(record))
+
+print("===== УГАДАЙ ЧИСЛО =====")
+
+record = load_record()
+if record is not None:
+    print(f"🏆 Текущий рекорд: {record} попыток!")
+else:
+    print(f"🎯 Рекордов пока нет. Установи свой первый!")
 
 secret = random.randint(1, 100)
 attempts = 0
@@ -12,9 +31,17 @@ while True:
 
     if guess < secret:
         print("Загаданное число БОЛЬШЕ")
-    elif guess > secret:
+    if guess > secret:
         print("Загаданное число МЕНЬШЕ")
-    else:
-        print(f"Поздравляю! Ты угадал за {attempts} попыток!")
-        break
 
+    else:
+        print(f"🎉 Поздравляю! Ты угадал за {attempts} попыток!")
+
+        # Проверяем рекорд
+        if record is None or attempts < record :
+            print (f"🔥 НОВЫЙ РЕКОРД! ({attempts} попыток)")
+            save_record(attempts)
+        else:
+            print(f"Рекорд остаётся: {record} попыток.")
+
+        break
